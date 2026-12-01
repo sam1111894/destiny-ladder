@@ -123,7 +123,7 @@ export function WorkerManagerModal({
             }}
             data-testid="new-worker-input"
           />
-          <button type="submit" className="btn btn-secondary-neon" style={{ flexShrink: 0 }} data-testid="add-worker-btn">
+          <button type="submit" className="btn btn-secondary-accent" style={{ flexShrink: 0 }} data-testid="add-worker-btn">
             <Plus size={16} />
             추가
           </button>
@@ -175,7 +175,7 @@ export function WorkerManagerModal({
                     <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
                       <button
                         type="button"
-                        className="btn btn-sm btn-secondary-neon"
+                        className="btn btn-sm btn-secondary-accent"
                         onClick={() => commitEdit(worker.id)}
                         aria-label="수정 저장"
                         data-testid="save-worker-edit-btn"
@@ -240,7 +240,7 @@ export function WorkerManagerModal({
             <RotateCcw size={14} />
             기본 가상 명단 복원
           </button>
-          <button type="button" className="btn btn-secondary-neon" onClick={onClose}>
+          <button type="button" className="btn btn-secondary-accent" onClick={onClose}>
             완료
           </button>
         </div>

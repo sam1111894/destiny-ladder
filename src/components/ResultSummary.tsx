@@ -1,11 +1,10 @@
-import { Download, RotateCw, Trophy } from 'lucide-react';
+import { Download, Trophy } from 'lucide-react';
 import type { DrawRecord, LadderDrawResult, RoleType } from '../types/ladder';
 import { downloadCsv, generateHistoryCsv } from '../utils/csvExport';
 
 interface ResultSummaryProps {
   drawResult: LadderDrawResult;
   latestRecord: DrawRecord | null;
-  onRequestRedraw: () => void;
 }
 
 const GROUP_CONFIG: Array<{
@@ -13,12 +12,12 @@ const GROUP_CONFIG: Array<{
   title: string;
   accent: string;
 }> = [
-  { role: 'packing', title: '패킹', accent: 'var(--neon-blue)' },
-  { role: 'subsidiary', title: '부자재', accent: 'var(--neon-gold)' },
-  { role: 'other', title: '기타 공정', accent: '#d8b4fe' },
+  { role: 'packing', title: '패킹', accent: 'var(--role-packing)' },
+  { role: 'subsidiary', title: '부자재', accent: 'var(--role-subsidiary)' },
+  { role: 'other', title: '기타 공정', accent: 'var(--role-other)' },
 ];
 
-export function ResultSummary({ drawResult, latestRecord, onRequestRedraw }: ResultSummaryProps) {
+export function ResultSummary({ drawResult, latestRecord }: ResultSummaryProps) {
   const handleExportCurrent = () => {
     if (!latestRecord) return;
     const csv = generateHistoryCsv([latestRecord]);
@@ -34,32 +33,21 @@ export function ResultSummary({ drawResult, latestRecord, onRequestRedraw }: Res
     >
       <div className="panel-title-row">
         <h2 className="panel-title">
-          <Trophy size={18} style={{ color: 'var(--neon-gold)' }} />
+          <Trophy size={16} strokeWidth={1.75} style={{ color: 'var(--role-subsidiary)' }} />
           최종 공정 배정 결과
           {latestRecord ? ` (${latestRecord.round}회차)` : ''}
         </h2>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          <button
-            type="button"
-            className="btn btn-sm btn-secondary-neon"
-            disabled={!latestRecord}
-            onClick={handleExportCurrent}
-            data-testid="export-current-csv-btn"
-          >
-            <Download size={14} />
-            CSV 내보내기
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={onRequestRedraw}
-            data-testid="result-redraw-btn"
-          >
-            <RotateCw size={14} />
-            재추첨
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn-sm btn-secondary-accent"
+          disabled={!latestRecord}
+          onClick={handleExportCurrent}
+          data-testid="export-current-csv-btn"
+        >
+          <Download size={14} strokeWidth={1.75} />
+          CSV 내보내기
+        </button>
       </div>
 
       <div className="result-groups">
@@ -93,7 +81,6 @@ export function ResultSummary({ drawResult, latestRecord, onRequestRedraw }: Res
                           className="top-dot"
                           style={{
                             backgroundColor: member.color,
-                            boxShadow: `0 0 6px ${member.color}`,
                           }}
                         />
                         <span>{member.displayName}</span>

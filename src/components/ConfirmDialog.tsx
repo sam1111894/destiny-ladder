@@ -80,7 +80,7 @@ export function ConfirmDialog({
           <button
             ref={confirmBtnRef}
             type="button"
-            className={danger ? 'btn btn-danger' : 'btn btn-secondary-neon'}
+            className={danger ? 'btn btn-danger' : 'btn btn-primary'}
             onClick={onConfirm}
             data-testid="confirm-accept-btn"
           >

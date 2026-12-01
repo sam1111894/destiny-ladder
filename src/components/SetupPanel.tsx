@@ -1,4 +1,4 @@
-import { AlertTriangle, Lock, Play, RotateCw, Settings2, Users } from 'lucide-react';
+import { AlertTriangle, Lock, Settings2, Users } from 'lucide-react';
 import type { DrawSettings, DrawValidation, DurationSec, SubsidiaryMode, Worker } from '../types/ladder';
 
 interface SetupPanelProps {
@@ -7,12 +7,10 @@ interface SetupPanelProps {
   settings: DrawSettings;
   validation: DrawValidation;
   isDrawing: boolean;
-  hasExistingResult: boolean;
   onToggleAbsent: (workerId: string) => void;
   onAttendAll: () => void;
   onOpenWorkerManager: () => void;
   onUpdateSettings: (patch: Partial<DrawSettings>) => void;
-  onStartDraw: () => void;
 }
 
 const PACKING_PRESETS = [4, 5, 6] as const;
@@ -28,40 +26,45 @@ export function SetupPanel({
   settings,
   validation,
   isDrawing,
-  hasExistingResult,
   onToggleAbsent,
   onAttendAll,
   onOpenWorkerManager,
   onUpdateSettings,
-  onStartDraw,
 }: SetupPanelProps) {
   const absentSet = new Set(absentIds);
   const attendingCount = workers.filter((w) => !absentSet.has(w.id)).length;
   const { counts } = validation;
 
   return (
-    <aside className="panel-card setup-stack setup-locked" aria-label="추첨 설정 패널">
+    <aside className="panel-card setup-stack" aria-label="추첨 설정 패널">
       <div className="panel-title-row" style={{ marginBottom: 0 }}>
         <h2 className="panel-title">
-          <Settings2 size={18} style={{ color: 'var(--neon-cyan)' }} />
-          출석 · 공정 설정
+          <Settings2 size={16} strokeWidth={1.75} style={{ color: 'var(--accent-amber)' }} />
+          출석 및 공정 설정
         </h2>
         <button
           type="button"
-          className="btn btn-sm btn-secondary-neon"
+          className="btn btn-sm btn-secondary-accent"
           disabled={isDrawing}
           onClick={onOpenWorkerManager}
           data-testid="open-worker-manager-btn"
         >
-          <Users size={14} />
+          <Users size={14} strokeWidth={1.75} />
           명단 관리
         </button>
       </div>
 
       {isDrawing && (
         <div className="lock-banner" role="status" aria-live="polite" data-testid="draw-lock-banner">
-          <Lock size={16} />
-          추첨 진행 중 — 모든 설정이 잠겼습니다
+          <Lock size={15} strokeWidth={1.75} />
+          추첨 진행 중에는 설정을 변경할 수 없습니다
+        </div>
+      )}
+
+      {!validation.valid && (
+        <div className="alert-error" role="alert" data-testid="shortage-alert">
+          <AlertTriangle size={17} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: '1px' }} />
+          <span>{validation.reason}</span>
         </div>
       )}
 
@@ -69,7 +72,7 @@ export function SetupPanel({
       <section className="sub-section" aria-labelledby="attendance-heading">
         <div className="field-label">
           <span id="attendance-heading">
-            당일 출석 ({attendingCount}/{workers.length}명 참석)
+            당일 출석 ({attendingCount}/{workers.length}명)
           </span>
           <button
             type="button"
@@ -81,8 +84,8 @@ export function SetupPanel({
             전원 참석
           </button>
         </div>
-        <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-          기본값은 전원 참석입니다. 결근자는 눌러서 제외하세요.
+        <p style={{ margin: '0 0 7px', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+          전원 참석이 기본값이며, 결근자만 눌러서 제외합니다.
         </p>
 
         <div className="attendance-grid" role="group" aria-label="작업자 당일 출석 토글">
@@ -109,10 +112,8 @@ export function SetupPanel({
       {/* Packing & Subsidiary Counts */}
       <section className="sub-section" aria-labelledby="packing-heading">
         <div className="field-label">
-          <span id="packing-heading">패커(패킹) 인원 선택</span>
-          <span style={{ color: 'var(--neon-cyan)', fontSize: '0.8rem' }}>
-            기본 5명 · 현재 {settings.packingCount}명
-          </span>
+          <span id="packing-heading">패커(패킹) 인원</span>
+          <span className="field-meta">기본 5명 / 현재 {settings.packingCount}명</span>
         </div>
 
         <div className="preset-row">
@@ -146,11 +147,9 @@ export function SetupPanel({
           </select>
         </div>
 
-        <div className="field-label" style={{ marginTop: '12px' }}>
-          <span id="subsidiary-count-heading">부자재 인원 선택</span>
-          <span style={{ color: 'var(--neon-gold)', fontSize: '0.8rem' }}>
-            기본 1명 · 현재 {settings.subsidiaryCount}명
-          </span>
+        <div className="field-label" style={{ marginTop: '11px' }}>
+          <span id="subsidiary-count-heading">부자재 인원</span>
+          <span className="field-meta">기본 1명 / 현재 {settings.subsidiaryCount}명</span>
         </div>
 
         <div className="preset-row" role="group" aria-labelledby="subsidiary-count-heading">
@@ -228,19 +227,19 @@ export function SetupPanel({
           <span className="breakdown-label">
             {settings.subsidiaryMode === 'included' ? '패킹(일반)' : '패킹'}
           </span>
-          <span className="breakdown-value" style={{ color: 'var(--neon-blue)' }} data-testid="preview-packing-count">
+          <span className="breakdown-value" style={{ color: 'var(--role-packing)' }} data-testid="preview-packing-count">
             {counts.packingSlots}명
           </span>
         </div>
         <div className="breakdown-item subsidiary">
           <span className="breakdown-label">부자재</span>
-          <span className="breakdown-value" style={{ color: 'var(--neon-gold)' }} data-testid="preview-subsidiary-count">
+          <span className="breakdown-value" style={{ color: 'var(--role-subsidiary)' }} data-testid="preview-subsidiary-count">
             {counts.subsidiarySlots}명
           </span>
         </div>
         <div className="breakdown-item other">
-          <span className="breakdown-label">기타 공정 (자동)</span>
-          <span className="breakdown-value" style={{ color: '#d8b4fe' }} data-testid="preview-other-count">
+          <span className="breakdown-label">기타 공정</span>
+          <span className="breakdown-value" style={{ color: 'var(--role-other)' }} data-testid="preview-other-count">
             {counts.otherSlots}명
           </span>
         </div>
@@ -249,7 +248,8 @@ export function SetupPanel({
       {/* Animation & Suspense */}
       <section className="sub-section" aria-labelledby="animation-heading">
         <div className="field-label">
-          <span id="animation-heading">사다리 연출 방식</span>
+          <span id="animation-heading">연출 방식 및 시간</span>
+          <span className="field-meta">약 {settings.durationSec}초</span>
         </div>
         <div className="mode-grid" role="group" aria-label="경로 애니메이션 모드">
           <button
@@ -261,7 +261,7 @@ export function SetupPanel({
             data-testid="anim-mode-simultaneous"
           >
             <span className="mode-btn-title">동시 진행</span>
-            <span className="mode-btn-desc">전원 동시 출발 레이스</span>
+            <span className="mode-btn-desc">전원 동시 출발</span>
           </button>
           <button
             type="button"
@@ -272,17 +272,11 @@ export function SetupPanel({
             data-testid="anim-mode-sequential"
           >
             <span className="mode-btn-title">순차 진행</span>
-            <span className="mode-btn-desc">한 명씩 스포트라이트</span>
+            <span className="mode-btn-desc">한 명씩 추적</span>
           </button>
         </div>
 
-        <div className="field-label" style={{ marginTop: '10px' }}>
-          <span>연출 시간</span>
-          <span style={{ color: 'var(--neon-cyan)', fontSize: '0.8rem' }}>
-            약 {settings.durationSec}초
-          </span>
-        </div>
-        <div className="preset-row" role="group" aria-label="사다리 연출 시간 선택">
+        <div className="preset-row" style={{ marginTop: '8px' }} role="group" aria-label="사다리 연출 시간 선택">
           {DURATION_PRESETS.map((opt) => (
             <button
               key={opt.sec}
@@ -299,7 +293,7 @@ export function SetupPanel({
         </div>
 
         <label className="toggle-row" style={{ marginTop: '8px', cursor: isDrawing ? 'not-allowed' : 'pointer' }}>
-          <span>마지막 긴장 연출 (슬로우 & 심장박동)</span>
+          <span>마지막 긴장 연출</span>
           <input
             type="checkbox"
             checked={settings.suspenseEnabled}
@@ -309,28 +303,6 @@ export function SetupPanel({
           />
         </label>
       </section>
-
-      {!validation.valid && (
-        <div className="alert-error" role="alert" data-testid="shortage-alert">
-          <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '1px' }} />
-          <span>{validation.reason}</span>
-        </div>
-      )}
-
-      <button
-        type="button"
-        className="btn btn-primary"
-        disabled={isDrawing || !validation.valid}
-        onClick={onStartDraw}
-        data-testid="start-draw-btn"
-      >
-        {hasExistingResult ? <RotateCw size={18} /> : <Play size={18} />}
-        {isDrawing
-          ? '추첨 진행 중...'
-          : hasExistingResult
-            ? '재추첨하기 (이력 보존)'
-            : '운명의 사다리 시작!'}
-      </button>
     </aside>
   );
 }

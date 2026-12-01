@@ -17,7 +17,7 @@ interface LadderStageProps {
   onAnimationComplete: (result: LadderDrawResult) => void;
 }
 
-const COL_WIDTH = 78;
+const COL_WIDTH = 68;
 const ROW_HEIGHT = 24;
 const TOP_PAD = 14;
 const BOTTOM_PAD = 14;
@@ -324,17 +324,17 @@ export function LadderStage({
       <div className="stage-header">
         <div>
           <h2 className="panel-title">
-            <Zap size={18} style={{ color: 'var(--neon-pink)' }} />
-            운명의 사다리 무대
+            <Zap size={16} strokeWidth={1.75} style={{ color: 'var(--accent-amber)' }} />
+            사다리 보드
           </h2>
-          <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          <p style={{ margin: '2px 0 0', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
             {isDrawing
               ? animationMode === 'sequential'
-                ? '순차 스포트라이트 추적 진행 중...'
-                : '전원 동시 레이스 진행 중...'
+                ? '순차 추적 진행 중입니다.'
+                : '전원 동시 진행 중입니다.'
               : drawCompleted && drawResult
-                ? '추첨 완료! 이름이나 슬롯을 누르면 해당 경로를 강조 표시합니다.'
-                : '시작 버튼을 누르면 같은 높이 교차 없는 새 사다리가 생성됩니다.'}
+                ? '완료: 이름이나 도착 슬롯을 누르면 해당 경로만 강조됩니다.'
+                : '상단 게임 시작 버튼을 누르면 새 사다리가 생성됩니다.'}
           </p>
         </div>
 
@@ -346,17 +346,17 @@ export function LadderStage({
           )}
           {drawResult && (
             <span className="pill-badge" data-testid="ladder-rung-badge">
-              가로줄 {drawResult.rungs.length}개 · {drawResult.cols}레인
+              가로줄 {drawResult.rungs.length}개 / {drawResult.cols}레인
             </span>
           )}
           {isDrawing && (
             <button
               type="button"
-              className="btn btn-sm btn-secondary-neon"
+              className="btn btn-sm btn-secondary-accent"
               onClick={handleSkipAnimation}
               data-testid="skip-animation-btn"
             >
-              <FastForward size={14} />
+              <FastForward size={14} strokeWidth={1.75} />
               즉시 결과 보기
             </button>
           )}
@@ -561,10 +561,10 @@ export function LadderStage({
                           style={{
                             color: isRevealed
                               ? slot.role === 'packing'
-                                ? 'var(--neon-blue)'
+                                ? 'var(--role-packing)'
                                 : slot.role === 'subsidiary'
-                                  ? 'var(--neon-gold)'
-                                  : '#d8b4fe'
+                                  ? 'var(--role-subsidiary)'
+                                  : 'var(--role-other)'
                               : 'var(--text-muted)',
                           }}
                         >

@@ -140,7 +140,7 @@ test.describe('운명의 사다리 E2E (PC & Mobile)', () => {
     await page.getByTestId('confirm-cancel-btn').click();
     await expect(page.getByTestId('confirm-dialog')).toHaveCount(0);
 
-    await page.getByTestId('result-redraw-btn').click();
+    await page.getByTestId('start-draw-btn').click();
     await expect(page.getByTestId('confirm-dialog')).toBeVisible();
     await page.getByTestId('confirm-accept-btn').click();
 

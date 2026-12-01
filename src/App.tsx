@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { HardDrive, Lock, ShieldCheck, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { HardDrive, Lock, Play, RotateCw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { HistoryPanel } from './components/HistoryPanel';
 import { LadderStage } from './components/LadderStage';
@@ -176,28 +176,47 @@ export function App() {
   return (
     <div className="app-shell">
       <header className="show-header">
-        <div className="brand-wrap">
-          <div className="brand-badge" aria-hidden="true">
-            <Sparkles size={22} />
+        <div className="header-lead">
+          <div className="brand-wrap">
+            <div className="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M6 3v18M18 3v18M6 8h12M6 16h12" />
+              </svg>
+            </div>
+            <div>
+              <div className="brand-title-row">
+                <h1 className="brand-title">운명의 사다리</h1>
+                <span className="brand-code">DESTINY LADDER</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <h1 className="brand-title">운명의 사다리 · DESTINY LADDER</h1>
-            <p className="brand-sub">
-              Web Crypto 균등 셔플 · 공정 배정 게임쇼 스튜디오
-            </p>
-          </div>
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={isDrawing || !validation.valid}
+            onClick={handleRequestStartOrRedraw}
+            data-testid="start-draw-btn"
+          >
+            {drawResult ? <RotateCw size={16} strokeWidth={2.2} /> : <Play size={16} strokeWidth={2.2} />}
+            {isDrawing
+              ? '추첨 진행 중'
+              : drawResult
+                ? '재추첨하기'
+                : '게임 시작'}
+          </button>
         </div>
 
         <div className="header-actions">
           {isDrawing && (
             <span className="pill-badge lock-active" data-testid="header-lock-pill">
-              <Lock size={13} />
-              추첨 중 설정 잠금
+              <Lock size={13} strokeWidth={1.75} />
+              설정 잠금
             </span>
           )}
           <span className="pill-badge">
-            <HardDrive size={13} />
-            localStorage 로컬 저장
+            <HardDrive size={13} strokeWidth={1.75} />
+            로컬 저장
           </span>
           <button
             type="button"
@@ -206,7 +225,7 @@ export function App() {
             onClick={() => handleUpdateSettings({ muted: !settings.muted })}
             data-testid="mute-toggle-btn"
           >
-            {settings.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            {settings.muted ? <VolumeX size={15} strokeWidth={1.75} /> : <Volume2 size={15} strokeWidth={1.75} />}
             {settings.muted ? '음소거 켜짐' : '효과음 켜짐'}
           </button>
         </div>
@@ -219,12 +238,10 @@ export function App() {
           settings={settings}
           validation={validation}
           isDrawing={isDrawing}
-          hasExistingResult={Boolean(drawResult)}
           onToggleAbsent={handleToggleAbsent}
           onAttendAll={handleAttendAll}
           onOpenWorkerManager={() => setWorkerModalOpen(true)}
           onUpdateSettings={handleUpdateSettings}
-          onStartDraw={handleRequestStartOrRedraw}
         />
 
         <div className="stage-column">
@@ -244,7 +261,6 @@ export function App() {
             <ResultSummary
               drawResult={drawResult}
               latestRecord={latestRecord}
-              onRequestRedraw={() => setConfirmRedrawOpen(true)}
             />
           )}
 
@@ -258,7 +274,7 @@ export function App() {
 
       <footer className="privacy-footer" data-testid="privacy-notice">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          <ShieldCheck size={15} style={{ color: 'var(--neon-cyan)' }} />
+          <ShieldCheck size={15} strokeWidth={1.75} style={{ color: 'var(--status-ok)' }} />
           개인정보 보호 안내: 기본 명단은 가상 예시 명단이며, 실제 개인정보를 서버로 전송하거나 저장하지 않습니다.
         </span>
         <span>

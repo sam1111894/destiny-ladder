@@ -37,14 +37,14 @@ export function HistoryPanel({ history, isDrawing, onRequestClearHistory }: Hist
     <section className="panel-card" aria-label="날짜별 추첨 이력" data-testid="history-panel">
       <div className="panel-title-row">
         <h2 className="panel-title">
-          <History size={18} style={{ color: 'var(--neon-cyan)' }} />
+          <History size={16} strokeWidth={1.75} style={{ color: 'var(--role-packing)' }} />
           날짜별 추첨 이력 ({history.length}건)
         </h2>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
           <button
             type="button"
-            className="btn btn-sm btn-secondary-neon"
+            className="btn btn-sm btn-secondary-accent"
             disabled={history.length === 0}
             onClick={handleExportAll}
             data-testid="export-all-csv-btn"
@@ -83,7 +83,7 @@ export function HistoryPanel({ history, isDrawing, onRequestClearHistory }: Hist
             <div key={dateKey} className="history-date-group" data-testid={`history-date-${dateKey}`}>
               <div className="history-date-header">
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '0.9rem' }}>
-                  <CalendarDays size={15} style={{ color: 'var(--neon-cyan)' }} />
+                  <CalendarDays size={15} strokeWidth={1.75} style={{ color: 'var(--role-packing)' }} />
                   {dateKey === todayKey ? `${dateKey} (오늘)` : dateKey}
                   <span className="pill-badge">{dayRecords.length}회</span>
                 </span>
@@ -121,15 +121,15 @@ export function HistoryPanel({ history, isDrawing, onRequestClearHistory }: Hist
                       </span>
                     </div>
                     <div className="history-role-line">
-                      <strong style={{ color: 'var(--neon-blue)' }}>패킹({packing.length}):</strong>{' '}
+                      <strong style={{ color: 'var(--role-packing)' }}>패킹({packing.length}):</strong>{' '}
                       {packing.length > 0 ? packing.join(', ') : '-'}
                     </div>
                     <div className="history-role-line">
-                      <strong style={{ color: 'var(--neon-gold)' }}>부자재({subsidiary.length}):</strong>{' '}
+                      <strong style={{ color: 'var(--role-subsidiary)' }}>부자재({subsidiary.length}):</strong>{' '}
                       {subsidiary.length > 0 ? subsidiary.join(', ') : '-'}
                     </div>
                     <div className="history-role-line">
-                      <strong style={{ color: '#d8b4fe' }}>기타 공정({other.length}):</strong>{' '}
+                      <strong style={{ color: 'var(--role-other)' }}>기타 공정({other.length}):</strong>{' '}
                       {other.length > 0 ? other.join(', ') : '-'}
                     </div>
                   </div>
