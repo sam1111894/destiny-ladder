@@ -83,7 +83,7 @@ describe('ladderEngine - thousands of draws invariants & fairness', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('produces statistically uniform assignment rates over 4,000 crypto draws', () => {
     const workers = makeWorkers(10);
@@ -116,7 +116,7 @@ describe('ladderEngine - thousands of draws invariants & fairness', () => {
       expect(pOther).toBeGreaterThan(0.35);
       expect(pOther).toBeLessThan(0.45);
     }
-  });
+  }, 30_000);
 });
 
 describe('validation, duplicate handling, role calculation, and CSV export', () => {

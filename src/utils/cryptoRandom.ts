@@ -5,6 +5,8 @@ function getCryptoApi(): Crypto {
   throw new Error('Web Crypto API (crypto.getRandomValues) is not available.');
 }
 
+const sharedUint32 = new Uint32Array(1);
+
 /**
  * Generates a cryptographically uniform integer in [0, maxExclusive).
  * Uses rejection sampling to prevent modulo bias.
@@ -18,11 +20,10 @@ export function cryptoRandomInt(maxExclusive: number): number {
   const cryptoApi = getCryptoApi();
   const maxUint32 = 0x100000000; // 2^32
   const limit = Math.floor(maxUint32 / maxExclusive) * maxExclusive;
-  const buf = new Uint32Array(1);
 
   while (true) {
-    cryptoApi.getRandomValues(buf);
-    const val = buf[0]!;
+    cryptoApi.getRandomValues(sharedUint32);
+    const val = sharedUint32[0]!;
     if (val < limit) {
       return val % maxExclusive;
     }
@@ -34,9 +35,8 @@ export function cryptoRandomInt(maxExclusive: number): number {
  */
 export function cryptoRandomFloat(): number {
   const cryptoApi = getCryptoApi();
-  const buf = new Uint32Array(1);
-  cryptoApi.getRandomValues(buf);
-  return buf[0]! / 0x100000000;
+  cryptoApi.getRandomValues(sharedUint32);
+  return sharedUint32[0]! / 0x100000000;
 }
 
 /**
