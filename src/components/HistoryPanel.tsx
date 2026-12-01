@@ -115,8 +115,9 @@ export function HistoryPanel({ history, isDrawing, onRequestClearHistory }: Hist
                     <div className="history-round-meta">
                       <strong style={{ color: 'var(--text-primary)' }}>{rec.round}회차 · {timeStr}</strong>
                       <span>
-                        참석 {rec.settingsSnapshot.totalAttending}명 · 패킹 설정 {rec.settingsSnapshot.packingCount}명 (
-                        {rec.settingsSnapshot.subsidiaryMode === 'separate' ? '부자재 별도' : '패킹 내 포함'})
+                        참석 {rec.settingsSnapshot.totalAttending}명 · 패커 {rec.settingsSnapshot.packingCount}명 · 부자재{' '}
+                        {rec.settingsSnapshot.subsidiaryCount ?? rec.settingsSnapshot.subsidiaryAssigned}명 (
+                        {rec.settingsSnapshot.subsidiaryMode === 'separate' ? '별도' : '포함'})
                       </span>
                     </div>
                     <div className="history-role-line">

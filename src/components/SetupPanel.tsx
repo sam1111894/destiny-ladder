@@ -1,5 +1,5 @@
 import { AlertTriangle, Lock, Play, RotateCw, Settings2, Users } from 'lucide-react';
-import type { DrawSettings, DrawValidation, SubsidiaryMode, Worker } from '../types/ladder';
+import type { DrawSettings, DrawValidation, DurationSec, SubsidiaryMode, Worker } from '../types/ladder';
 
 interface SetupPanelProps {
   workers: readonly Worker[];
@@ -16,6 +16,11 @@ interface SetupPanelProps {
 }
 
 const PACKING_PRESETS = [4, 5, 6] as const;
+const DURATION_PRESETS: Array<{ sec: DurationSec; label: string; hint: string }> = [
+  { sec: 4, label: '4초', hint: '빠름' },
+  { sec: 10, label: '10초', hint: '보통' },
+  { sec: 20, label: '20초', hint: '쇼타임' },
+];
 
 export function SetupPanel({
   workers,
@@ -101,12 +106,12 @@ export function SetupPanel({
         </div>
       </section>
 
-      {/* Packing Count */}
+      {/* Packing & Subsidiary Counts */}
       <section className="sub-section" aria-labelledby="packing-heading">
         <div className="field-label">
-          <span id="packing-heading">패킹 인원 설정</span>
+          <span id="packing-heading">패커(패킹) 인원 선택</span>
           <span style={{ color: 'var(--neon-cyan)', fontSize: '0.8rem' }}>
-            현재 {settings.packingCount}명
+            기본 5명 · 현재 {settings.packingCount}명
           </span>
         </div>
 
@@ -125,34 +130,65 @@ export function SetupPanel({
             </button>
           ))}
 
-          <div className="stepper" role="group" aria-label="패킹 인원 직접 조절">
+          <select
+            className="select-input"
+            aria-label="패커 인원 직접 선택"
+            disabled={isDrawing}
+            value={settings.packingCount}
+            onChange={(e) => onUpdateSettings({ packingCount: Number(e.target.value) })}
+            data-testid="packing-select"
+          >
+            {Array.from({ length: 20 }, (_, idx) => idx + 1).map((num) => (
+              <option key={num} value={num}>
+                패커 {num}명
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field-label" style={{ marginTop: '12px' }}>
+          <span id="subsidiary-count-heading">부자재 인원 선택</span>
+          <span style={{ color: 'var(--neon-gold)', fontSize: '0.8rem' }}>
+            기본 1명 · 현재 {settings.subsidiaryCount}명
+          </span>
+        </div>
+
+        <div className="preset-row" role="group" aria-labelledby="subsidiary-count-heading">
+          {[0, 1, 2, 3].map((preset) => (
             <button
+              key={preset}
               type="button"
-              disabled={isDrawing || settings.packingCount <= 1}
-              onClick={() => onUpdateSettings({ packingCount: Math.max(1, settings.packingCount - 1) })}
-              aria-label="패킹 인원 감소"
-              data-testid="packing-decrease-btn"
+              className={`preset-btn ${settings.subsidiaryCount === preset ? 'active' : ''}`}
+              disabled={isDrawing}
+              aria-pressed={settings.subsidiaryCount === preset}
+              onClick={() => onUpdateSettings({ subsidiaryCount: preset })}
+              data-testid={`subsidiary-preset-${preset}`}
             >
-              −
+              {preset}명
             </button>
-            <span data-testid="packing-count-value">{settings.packingCount}명</span>
-            <button
-              type="button"
-              disabled={isDrawing || settings.packingCount >= 20}
-              onClick={() => onUpdateSettings({ packingCount: Math.min(20, settings.packingCount + 1) })}
-              aria-label="패킹 인원 증가"
-              data-testid="packing-increase-btn"
-            >
-              +
-            </button>
-          </div>
+          ))}
+
+          <select
+            className="select-input"
+            aria-label="부자재 인원 직접 선택"
+            disabled={isDrawing}
+            value={settings.subsidiaryCount}
+            onChange={(e) => onUpdateSettings({ subsidiaryCount: Number(e.target.value) })}
+            data-testid="subsidiary-select"
+          >
+            {Array.from({ length: 11 }, (_, idx) => idx).map((num) => (
+              <option key={num} value={num}>
+                부자재 {num}명
+              </option>
+            ))}
+          </select>
         </div>
       </section>
 
       {/* Subsidiary Mode */}
       <section className="sub-section" aria-labelledby="subsidiary-mode-heading">
         <div className="field-label">
-          <span id="subsidiary-mode-heading">부자재(1명) 포함 방식</span>
+          <span id="subsidiary-mode-heading">부자재({settings.subsidiaryCount}명) 포함 방식</span>
         </div>
 
         <div className="mode-grid" role="group" aria-label="부자재 포함 방식 선택">
@@ -160,13 +196,13 @@ export function SetupPanel({
             [
               {
                 value: 'separate',
-                title: '별도 배정 (패킹+1)',
-                desc: `패킹 ${settings.packingCount} + 부자재 1`,
+                title: `별도 배정 (패커+${settings.subsidiaryCount})`,
+                desc: `패킹 ${settings.packingCount} + 부자재 ${settings.subsidiaryCount}`,
               },
               {
                 value: 'included',
                 title: '패킹 인원 내 포함',
-                desc: `일반 ${Math.max(0, settings.packingCount - 1)} + 부자재 1`,
+                desc: `일반 ${Math.max(0, settings.packingCount - settings.subsidiaryCount)} + 부자재 ${Math.min(settings.subsidiaryCount, settings.packingCount)}`,
               },
             ] as const
           ).map((option) => (
@@ -238,6 +274,28 @@ export function SetupPanel({
             <span className="mode-btn-title">순차 진행</span>
             <span className="mode-btn-desc">한 명씩 스포트라이트</span>
           </button>
+        </div>
+
+        <div className="field-label" style={{ marginTop: '10px' }}>
+          <span>연출 시간</span>
+          <span style={{ color: 'var(--neon-cyan)', fontSize: '0.8rem' }}>
+            약 {settings.durationSec}초
+          </span>
+        </div>
+        <div className="preset-row" role="group" aria-label="사다리 연출 시간 선택">
+          {DURATION_PRESETS.map((opt) => (
+            <button
+              key={opt.sec}
+              type="button"
+              className={`preset-btn ${settings.durationSec === opt.sec ? 'active' : ''}`}
+              disabled={isDrawing}
+              aria-pressed={settings.durationSec === opt.sec}
+              onClick={() => onUpdateSettings({ durationSec: opt.sec })}
+              data-testid={`duration-preset-${opt.sec}`}
+            >
+              {opt.label} ({opt.hint})
+            </button>
+          ))}
         </div>
 
         <label className="toggle-row" style={{ marginTop: '8px', cursor: isDrawing ? 'not-allowed' : 'pointer' }}>

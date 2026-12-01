@@ -2,6 +2,8 @@ export type SubsidiaryMode = 'separate' | 'included';
 
 export type AnimationMode = 'simultaneous' | 'sequential';
 
+export type DurationSec = 4 | 10 | 20;
+
 export type RoleType = 'packing' | 'subsidiary' | 'other';
 
 export interface Worker {
@@ -62,6 +64,7 @@ export interface LadderDrawResult {
 export interface RoleCounts {
   attendingCount: number;
   packingCountSetting: number;
+  subsidiaryCountSetting: number;
   subsidiaryMode: SubsidiaryMode;
   packingSlots: number;
   subsidiarySlots: number;
@@ -78,8 +81,10 @@ export interface DrawValidation {
 
 export interface DrawSettings {
   packingCount: number;
+  subsidiaryCount: number;
   subsidiaryMode: SubsidiaryMode;
   animationMode: AnimationMode;
+  durationSec: DurationSec;
   suspenseEnabled: boolean;
   muted: boolean;
 }
@@ -91,6 +96,7 @@ export interface DrawRecord {
   round: number;
   settingsSnapshot: {
     packingCount: number;
+    subsidiaryCount?: number;
     subsidiaryMode: SubsidiaryMode;
     animationMode: AnimationMode;
     totalAttending: number;

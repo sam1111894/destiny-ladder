@@ -88,18 +88,21 @@ export function calculateRoleCounts(
   attendingCount: number,
   packingCountSetting: number,
   subsidiaryMode: SubsidiaryMode,
+  subsidiaryCountSetting = 1,
 ): RoleCounts {
   const safePacking = Math.max(1, Math.floor(packingCountSetting));
+  const safeSubsidiary = Math.max(0, Math.floor(subsidiaryCountSetting));
   const safeAttending = Math.max(0, Math.floor(attendingCount));
 
   if (subsidiaryMode === 'separate') {
     const packingSlots = safePacking;
-    const subsidiarySlots = 1;
+    const subsidiarySlots = safeSubsidiary;
     const requiredMin = Math.max(2, packingSlots + subsidiarySlots);
     const otherSlots = Math.max(0, safeAttending - (packingSlots + subsidiarySlots));
     return {
       attendingCount: safeAttending,
       packingCountSetting: safePacking,
+      subsidiaryCountSetting: safeSubsidiary,
       subsidiaryMode,
       packingSlots,
       subsidiarySlots,
@@ -108,14 +111,15 @@ export function calculateRoleCounts(
     };
   }
 
-  // 'included': total packing quota includes 1 subsidiary person
-  const subsidiarySlots = 1;
-  const packingSlots = Math.max(0, safePacking - 1);
+  // 'included': total packing quota includes subsidiaryCountSetting people
+  const subsidiarySlots = Math.min(safeSubsidiary, safePacking);
+  const packingSlots = Math.max(0, safePacking - subsidiarySlots);
   const requiredMin = Math.max(2, safePacking);
   const otherSlots = Math.max(0, safeAttending - (packingSlots + subsidiarySlots));
   return {
     attendingCount: safeAttending,
     packingCountSetting: safePacking,
+    subsidiaryCountSetting: safeSubsidiary,
     subsidiaryMode,
     packingSlots,
     subsidiarySlots,
@@ -126,12 +130,14 @@ export function calculateRoleCounts(
 
 export function validateDrawReadiness(
   attendingWorkers: readonly Worker[],
-  settings: Pick<DrawSettings, 'packingCount' | 'subsidiaryMode'>,
+  settings: Pick<DrawSettings, 'packingCount' | 'subsidiaryMode'> & { subsidiaryCount?: number },
 ): DrawValidation {
+  const subsidiaryCount = settings.subsidiaryCount ?? 1;
   const counts = calculateRoleCounts(
     attendingWorkers.length,
     settings.packingCount,
     settings.subsidiaryMode,
+    subsidiaryCount,
   );
 
   if (attendingWorkers.length < 2) {
@@ -143,13 +149,22 @@ export function validateDrawReadiness(
     };
   }
 
+  if (settings.subsidiaryMode === 'included' && subsidiaryCount > settings.packingCount) {
+    return {
+      valid: false,
+      reason: `포함 모드에서는 부자재 인원(${subsidiaryCount}명)이 총 패커 인원(${settings.packingCount}명)을 넘을 수 없습니다.`,
+      shortage: 0,
+      counts,
+    };
+  }
+
   const neededCore = counts.packingSlots + counts.subsidiarySlots;
   if (attendingWorkers.length < neededCore) {
     const shortage = neededCore - attendingWorkers.length;
     const breakdown =
       settings.subsidiaryMode === 'separate'
-        ? `패킹 ${counts.packingSlots}명 + 부자재 1명 = 총 ${neededCore}명`
-        : `패킹(부자재 포함) 총 ${neededCore}명`;
+        ? `패커 ${counts.packingSlots}명 + 부자재 ${counts.subsidiarySlots}명 = 총 ${neededCore}명`
+        : `패커(부자재 포함) 총 ${neededCore}명`;
     return {
       valid: false,
       reason: `인원이 ${shortage}명 부족합니다. 필요 인원(${breakdown})보다 참석 인원(${attendingWorkers.length}명)이 적습니다.`,
@@ -276,7 +291,7 @@ export function tracePath(
  */
 export function executeLadderDraw(
   attendingWorkers: readonly Worker[],
-  settings: Pick<DrawSettings, 'packingCount' | 'subsidiaryMode'>,
+  settings: Pick<DrawSettings, 'packingCount' | 'subsidiaryMode'> & { subsidiaryCount?: number },
 ): LadderDrawResult {
   const validation = validateDrawReadiness(attendingWorkers, settings);
   if (!validation.valid) {

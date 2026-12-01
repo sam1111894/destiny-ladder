@@ -56,19 +56,24 @@ test.describe('운명의 사다리 E2E (PC & Mobile)', () => {
     await page.getByTestId('delete-worker-강태오2').click();
     await page.getByTestId('worker-modal-close').click();
 
-    // 3. Packing count presets & subsidiary mode & shortage validation
-    await page.getByTestId('packing-preset-4').click();
-    await expect(page.getByTestId('preview-packing-count')).toHaveText('4명');
-    await expect(page.getByTestId('preview-subsidiary-count')).toHaveText('1명');
-    await expect(page.getByTestId('preview-other-count')).toHaveText('5명');
+    // 3. Packing & subsidiary count selectors + subsidiary mode & shortage validation
+    await expect(page.getByTestId('packing-select')).toHaveValue('5');
+    await expect(page.getByTestId('subsidiary-select')).toHaveValue('1');
 
+    await page.getByTestId('packing-preset-4').click();
+    await page.getByTestId('subsidiary-select').selectOption('2');
+    await expect(page.getByTestId('preview-packing-count')).toHaveText('4명');
+    await expect(page.getByTestId('preview-subsidiary-count')).toHaveText('2명');
+    await expect(page.getByTestId('preview-other-count')).toHaveText('4명');
+
+    await page.getByTestId('subsidiary-preset-1').click();
     await page.getByTestId('subsidiary-mode-included').click();
     await expect(page.getByTestId('preview-packing-count')).toHaveText('3명');
     await expect(page.getByTestId('preview-subsidiary-count')).toHaveText('1명');
     await expect(page.getByTestId('preview-other-count')).toHaveText('6명');
 
     await page.getByTestId('subsidiary-mode-separate').click();
-    await page.getByTestId('packing-preset-5').click();
+    await page.getByTestId('packing-select').selectOption('5');
 
     // Mark 5 workers absent -> 5 attending < 6 required -> shortage error
     for (const name of ['김도윤', '이서연', '박민준', '최지우', '정우진']) {
@@ -82,9 +87,13 @@ test.describe('운명의 사다리 E2E (PC & Mobile)', () => {
     await expect(page.getByTestId('shortage-alert')).toHaveCount(0);
     await expect(page.getByTestId('start-draw-btn')).toBeEnabled();
 
-    // 4. Mute toggle
+    // 4. Mute toggle & default 20s duration preset check
     await page.getByTestId('mute-toggle-btn').click();
     await expect(page.getByTestId('mute-toggle-btn')).toContainText('음소거 켜짐');
+    await expect(page.getByTestId('duration-preset-20')).toHaveAttribute('aria-pressed', 'true');
+
+    // Switch to 4s for natural end-to-end animation completion, then test 20s countdown in round 2
+    await page.getByTestId('duration-preset-4').click();
 
     // 5. Simultaneous Draw + Lock verification + Rung integrity
     await page.getByTestId('anim-mode-simultaneous').click();
@@ -123,7 +132,8 @@ test.describe('운명의 사다리 E2E (PC & Mobile)', () => {
     await expect(page.getByTestId('result-count-other')).toHaveText('4명');
     await expect(page.getByTestId('history-record-1')).toBeVisible();
 
-    // 6. Redraw confirmation modal (cancel keeps 1 round; confirm preserves 1st & adds 2nd in sequential mode)
+    // 6. Redraw confirmation modal (cancel keeps 1 round; confirm preserves 1st & adds 2nd in sequential 20s mode)
+    await page.getByTestId('duration-preset-20').click();
     await page.getByTestId('anim-mode-sequential').click();
     await page.getByTestId('start-draw-btn').click();
     await expect(page.getByTestId('confirm-dialog')).toBeVisible();
@@ -134,8 +144,9 @@ test.describe('운명의 사다리 E2E (PC & Mobile)', () => {
     await expect(page.getByTestId('confirm-dialog')).toBeVisible();
     await page.getByTestId('confirm-accept-btn').click();
 
-    // Wait for suspense banner or completion in sequential mode (use skip button after verifying lock)
+    // Verify 20s countdown timer & lock in sequential mode, then skip to verify completion
     await expect(page.getByTestId('draw-lock-banner')).toBeVisible();
+    await expect(page.getByTestId('countdown-badge')).toContainText('남은 시간');
     await page.getByTestId('skip-animation-btn').click();
     await expect(page.getByTestId('result-summary')).toBeVisible({ timeout: 5_000 });
     await expect(page.getByTestId('history-record-1')).toBeVisible();

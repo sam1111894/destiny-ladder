@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FastForward, MoveHorizontal, Sparkles, Zap } from 'lucide-react';
-import type { AnimationMode, LadderDrawResult, RoleCounts, Waypoint, Worker } from '../types/ladder';
+import type { AnimationMode, DurationSec, LadderDrawResult, RoleCounts, Waypoint, Worker } from '../types/ladder';
 import { NEON_PALETTE } from '../utils/ladderEngine';
 import { soundEngine } from '../utils/soundEffects';
 import { FireworksCanvas } from './FireworksCanvas';
@@ -10,6 +10,7 @@ interface LadderStageProps {
   previewCounts: RoleCounts;
   drawResult: LadderDrawResult | null;
   animationMode: AnimationMode;
+  durationSec: DurationSec;
   suspenseEnabled: boolean;
   isDrawing: boolean;
   drawCompleted: boolean;
@@ -100,6 +101,7 @@ export function LadderStage({
   previewCounts,
   drawResult,
   animationMode,
+  durationSec,
   suspenseEnabled,
   isDrawing,
   drawCompleted,
@@ -109,6 +111,7 @@ export function LadderStage({
   const [revealedCols, setRevealedCols] = useState<Set<number>>(new Set());
   const [activeRunnerIdx, setActiveRunnerIdx] = useState<number | null>(null);
   const [suspenseActive, setSuspenseActive] = useState(false);
+  const [remainingSec, setRemainingSec] = useState<number>(durationSec);
   const [showFireworks, setShowFireworks] = useState(false);
   const [focusedWorkerIdx, setFocusedWorkerIdx] = useState<number | null>(null);
 
@@ -155,13 +158,17 @@ export function LadderStage({
       setRevealedCols(new Set(drawResult.assignments.map((a) => a.endCol)));
       setActiveRunnerIdx(null);
       setSuspenseActive(false);
+      setRemainingSec(0);
       setShowFireworks(true);
       soundEngine.playCelebration();
       onCompleteRef.current(drawResult);
     };
 
+    const baseTargetMs = durationSec * 1000;
+
     if (animationMode === 'simultaneous') {
-      const totalDuration = suspenseEnabled ? 3600 : 2400;
+      const totalDuration = suspenseEnabled ? baseTargetMs : Math.round(baseTargetMs * 0.8);
+      setRemainingSec(totalDuration / 1000);
       const startTime = performance.now();
 
       const tick = (now: number) => {
@@ -171,20 +178,21 @@ export function LadderStage({
         }
         const elapsed = now - startTime;
         const rawT = Math.min(1, elapsed / totalDuration);
+        setRemainingSec(Math.max(0, (totalDuration - elapsed) / 1000));
 
         // Suspense slow-motion stretch in final 20% of ladder
         let pathProgress = rawT;
         if (suspenseEnabled) {
-          if (rawT < 0.6) {
-            pathProgress = (rawT / 0.6) * 0.82;
+          if (rawT < 0.62) {
+            pathProgress = (rawT / 0.62) * 0.8;
           } else {
-            const sub = (rawT - 0.6) / 0.4;
+            const sub = (rawT - 0.62) / 0.38;
             const easedSub = 1 - Math.pow(1 - sub, 2.2);
-            pathProgress = 0.82 + easedSub * 0.18;
+            pathProgress = 0.8 + easedSub * 0.2;
           }
         }
 
-        const inSuspense = suspenseEnabled && rawT >= 0.6 && rawT < 1;
+        const inSuspense = suspenseEnabled && rawT >= 0.62 && rawT < 1;
         setSuspenseActive(inSuspense);
         if (inSuspense && now - lastHeartbeatAt > 480) {
           lastHeartbeatAt = now;
@@ -202,9 +210,13 @@ export function LadderStage({
 
       rafId = window.requestAnimationFrame(tick);
     } else {
-      // Sequential mode
-      const normalDur = Math.max(420, Math.min(780, 4200 / n));
-      const lastDur = suspenseEnabled ? 1750 : normalDur;
+      // Sequential mode scaled to target durationSec (e.g. ~20s across all runners)
+      const totalTarget = suspenseEnabled ? baseTargetMs : Math.round(baseTargetMs * 0.8);
+      const lastDur = suspenseEnabled
+        ? Math.max(1200, Math.round(totalTarget * 0.22))
+        : Math.round(totalTarget / n);
+      const normalDur =
+        n > 1 ? Math.max(300, Math.round((totalTarget - lastDur) / (n - 1))) : lastDur;
       const durations = Array.from({ length: n }, (_, idx) =>
         idx === n - 1 ? lastDur : normalDur,
       );
@@ -215,6 +227,7 @@ export function LadderStage({
         acc += d;
       }
       const totalDuration = acc;
+      setRemainingSec(totalDuration / 1000);
       const startTime = performance.now();
 
       const tick = (now: number) => {
@@ -223,6 +236,7 @@ export function LadderStage({
           return;
         }
         const elapsed = now - startTime;
+        setRemainingSec(Math.max(0, (totalDuration - elapsed) / 1000));
         const nextProgress = new Array<number>(n).fill(0);
         let currentIdx = n - 1;
         let inSuspense = false;
@@ -279,7 +293,7 @@ export function LadderStage({
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [drawResult, isDrawing, animationMode, suspenseEnabled]);
+  }, [drawResult, isDrawing, animationMode, durationSec, suspenseEnabled]);
 
   useEffect(() => {
     if (!showFireworks) return;
@@ -324,7 +338,12 @@ export function LadderStage({
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {isDrawing && (
+            <span className="pill-badge lock-active" data-testid="countdown-badge">
+              남은 시간 {remainingSec.toFixed(1)}초
+            </span>
+          )}
           {drawResult && (
             <span className="pill-badge" data-testid="ladder-rung-badge">
               가로줄 {drawResult.rungs.length}개 · {drawResult.cols}레인

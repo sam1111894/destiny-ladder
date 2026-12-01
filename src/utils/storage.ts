@@ -23,8 +23,10 @@ export const DEFAULT_VIRTUAL_NAMES = [
 
 export const DEFAULT_SETTINGS: DrawSettings = {
   packingCount: 5,
+  subsidiaryCount: 1,
   subsidiaryMode: 'separate',
   animationMode: 'simultaneous',
+  durationSec: 20,
   suspenseEnabled: true,
   muted: false,
 };
@@ -142,10 +144,18 @@ export function loadSettings(): DrawSettings {
         typeof parsed.packingCount === 'number' && parsed.packingCount >= 1
           ? Math.floor(parsed.packingCount)
           : DEFAULT_SETTINGS.packingCount,
+      subsidiaryCount:
+        typeof parsed.subsidiaryCount === 'number' && parsed.subsidiaryCount >= 0
+          ? Math.floor(parsed.subsidiaryCount)
+          : DEFAULT_SETTINGS.subsidiaryCount,
       subsidiaryMode:
         parsed.subsidiaryMode === 'included' ? 'included' : 'separate',
       animationMode:
         parsed.animationMode === 'sequential' ? 'sequential' : 'simultaneous',
+      durationSec:
+        parsed.durationSec === 4 || parsed.durationSec === 10 || parsed.durationSec === 20
+          ? parsed.durationSec
+          : DEFAULT_SETTINGS.durationSec,
       suspenseEnabled:
         typeof parsed.suspenseEnabled === 'boolean'
           ? parsed.suspenseEnabled

@@ -144,6 +144,7 @@ export function App() {
           round: sameDayRounds + 1,
           settingsSnapshot: {
             packingCount: completedDraw.counts.packingCountSetting,
+            subsidiaryCount: completedDraw.counts.subsidiaryCountSetting,
             subsidiaryMode: completedDraw.counts.subsidiaryMode,
             animationMode: settings.animationMode,
             totalAttending: completedDraw.counts.attendingCount,
@@ -232,6 +233,7 @@ export function App() {
             previewCounts={validation.counts}
             drawResult={drawResult}
             animationMode={settings.animationMode}
+            durationSec={settings.durationSec}
             suspenseEnabled={settings.suspenseEnabled}
             isDrawing={isDrawing}
             drawCompleted={drawCompleted}

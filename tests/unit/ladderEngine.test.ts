@@ -23,18 +23,20 @@ function makeWorkers(count: number): Worker[] {
 describe('ladderEngine - thousands of draws invariants & fairness', () => {
   it('maintains 1-to-1 bijection, zero same-height crossings, exact headcount, and path-to-result consistency across 3,000 draws', () => {
     const configs = [
-      { workers: 2, packing: 1, mode: 'separate' as const },
-      { workers: 6, packing: 5, mode: 'separate' as const },
-      { workers: 10, packing: 4, mode: 'separate' as const },
-      { workers: 10, packing: 5, mode: 'included' as const },
-      { workers: 12, packing: 6, mode: 'separate' as const },
+      { workers: 2, packing: 1, subsidiary: 1, mode: 'separate' as const },
+      { workers: 6, packing: 5, subsidiary: 1, mode: 'separate' as const },
+      { workers: 10, packing: 4, subsidiary: 2, mode: 'separate' as const },
+      { workers: 10, packing: 5, subsidiary: 0, mode: 'separate' as const },
+      { workers: 10, packing: 5, subsidiary: 1, mode: 'included' as const },
+      { workers: 12, packing: 6, subsidiary: 2, mode: 'included' as const },
     ];
 
     for (const cfg of configs) {
       const workers = makeWorkers(cfg.workers);
-      for (let t = 0; t < 600; t++) {
+      for (let t = 0; t < 500; t++) {
         const draw = executeLadderDraw(workers, {
           packingCount: cfg.packing,
+          subsidiaryCount: cfg.subsidiary,
           subsidiaryMode: cfg.mode,
         });
 
@@ -74,11 +76,11 @@ describe('ladderEngine - thousands of draws invariants & fairness', () => {
 
         if (cfg.mode === 'separate') {
           expect(packingActual).toBe(cfg.packing);
-          expect(subActual).toBe(1);
-          expect(otherActual).toBe(cfg.workers - cfg.packing - 1);
+          expect(subActual).toBe(cfg.subsidiary);
+          expect(otherActual).toBe(cfg.workers - cfg.packing - cfg.subsidiary);
         } else {
-          expect(packingActual).toBe(cfg.packing - 1);
-          expect(subActual).toBe(1);
+          expect(packingActual).toBe(cfg.packing - cfg.subsidiary);
+          expect(subActual).toBe(cfg.subsidiary);
           expect(otherActual).toBe(cfg.workers - cfg.packing);
         }
       }
@@ -121,13 +123,13 @@ describe('ladderEngine - thousands of draws invariants & fairness', () => {
 
 describe('validation, duplicate handling, role calculation, and CSV export', () => {
   it('calculates counts accurately for separate and included subsidiary modes', () => {
-    const sep = calculateRoleCounts(10, 5, 'separate');
+    const sep = calculateRoleCounts(10, 5, 'separate', 2);
     expect(sep.packingSlots).toBe(5);
-    expect(sep.subsidiarySlots).toBe(1);
-    expect(sep.otherSlots).toBe(4);
-    expect(sep.requiredMin).toBe(6);
+    expect(sep.subsidiarySlots).toBe(2);
+    expect(sep.otherSlots).toBe(3);
+    expect(sep.requiredMin).toBe(7);
 
-    const inc = calculateRoleCounts(10, 5, 'included');
+    const inc = calculateRoleCounts(10, 5, 'included', 1);
     expect(inc.packingSlots).toBe(4);
     expect(inc.subsidiarySlots).toBe(1);
     expect(inc.otherSlots).toBe(5);
