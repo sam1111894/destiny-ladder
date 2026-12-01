@@ -2,6 +2,9 @@
 
 다크 네온 게임쇼 스타일의 공정 배정 사다리 웹 애플리케이션입니다.
 
+- **배포 URL (HTTPS)**: https://sam1111894.github.io/destiny-ladder/
+- **저장소**: https://github.com/sam1111894/destiny-ladder
+
 ## 주요 기능
 
 - **가상 작업자 마스터 CRUD 및 로컬 저장**: 작업자 추가, 수정, 삭제, 기본 가상 명단(10명) 복원, 중복 이름 검증 및 내부 ID 기반 방어적 이름 구분.

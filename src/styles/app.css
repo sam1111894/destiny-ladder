@@ -245,7 +245,7 @@ select {
   font-size: 0.78rem;
 }
 
-.btn-primary {
+.btn.btn-primary {
   width: 100%;
   padding: 13px 18px;
   font-size: 1rem;
@@ -256,24 +256,31 @@ select {
   box-shadow: 0 0 24px rgba(0, 245, 212, 0.35);
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn.btn-primary:hover:not(:disabled) {
+  border-color: #ffffff;
+  background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 55%, #ff2e93 100%);
   box-shadow: 0 0 32px rgba(0, 245, 212, 0.55);
   filter: brightness(1.06);
 }
 
-.btn-secondary-neon {
+.btn.btn-secondary-neon {
   border-color: rgba(0, 187, 249, 0.5);
   background: rgba(0, 187, 249, 0.14);
   color: #7dd3fc;
 }
 
-.btn-danger {
+.btn.btn-secondary-neon:hover:not(:disabled) {
+  border-color: var(--neon-blue);
+  background: rgba(0, 187, 249, 0.24);
+}
+
+.btn.btn-danger {
   border-color: rgba(255, 77, 109, 0.55);
   background: rgba(255, 77, 109, 0.14);
   color: #fda4af;
 }
 
-.btn-danger:hover:not(:disabled) {
+.btn.btn-danger:hover:not(:disabled) {
   border-color: var(--neon-danger);
   background: rgba(255, 77, 109, 0.24);
 }

@@ -16,7 +16,7 @@ interface LadderStageProps {
   onAnimationComplete: (result: LadderDrawResult) => void;
 }
 
-const COL_WIDTH = 92;
+const COL_WIDTH = 78;
 const ROW_HEIGHT = 24;
 const TOP_PAD = 14;
 const BOTTOM_PAD = 14;
